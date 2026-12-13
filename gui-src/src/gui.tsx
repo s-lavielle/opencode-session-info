@@ -26,6 +26,7 @@ type SessionInfo = {
 // résolue côté hôte web). Les sections configurées hors défaut s'affichent
 // après, avec leur clé pour libellé.
 const SECTION_ORDER = [
+  "session",
   "avancement",
   "decision",
   "blocage",
@@ -73,6 +74,7 @@ const definition = Plugin.define({
       "loading": "Loading…",
       "entries.none": "No information published yet.",
       "journal.title": "Journal",
+      "section.session": "Session",
       "section.avancement": "Progress",
       "section.decision": "Decisions",
       "section.blocage": "Blockers",
@@ -88,6 +90,7 @@ const definition = Plugin.define({
       "loading": "Chargement…",
       "entries.none": "Aucune information publiée pour l'instant.",
       "journal.title": "Journal",
+      "section.session": "Session",
       "section.avancement": "Avancement",
       "section.decision": "Décisions",
       "section.blocage": "Blocages",

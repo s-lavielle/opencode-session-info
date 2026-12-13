@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 — 2026-12-13
+
+- Section `session` ajoutée au vocabulaire par défaut : métainformation de
+  la session (profil, mode, ticket…), section où d'autres plugins publient
+  leur contexte.
+
 ## 0.1.0 — 2026-12-13
 
 Première version.

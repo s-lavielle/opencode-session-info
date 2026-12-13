@@ -86,7 +86,11 @@ les prompts optionnels : le volet se remplit tout seul.
 Le vocabulaire est **fermé** (une section inconnue est refusée) : le volet
 range et rend par section. Sections par défaut :
 
-`avancement`, `decision`, `blocage`, `worktree`, `ticket`, `friction`, `lien`
+`session`, `avancement`, `decision`, `blocage`, `worktree`, `ticket`,
+`friction`, `lien`
+
+La section `session` porte la métainformation (profil, mode, ticket…) :
+c'est la section où d'autres plugins publient leur contexte.
 
 Personnalisation par les options du plugin :
 

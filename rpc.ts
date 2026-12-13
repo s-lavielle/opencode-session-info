@@ -7,8 +7,11 @@ import { Rpc } from "@opencode/plugin/rpc"
 
 // Sections d'accueil par défaut. Un déploiement peut les remplacer par
 // les options du plugin (`options.sections`) — le vocabulaire reste
-// fermé : le volet range et rend par section.
+// fermé : le volet range et rend par section. `session` porte la
+// métainformation (profil, mode, ticket…) : c'est la section où d'autres
+// plugins publient leur contexte.
 export const DEFAULT_SECTIONS = [
+  "session",
   "avancement",
   "decision",
   "blocage",
