@@ -16,28 +16,17 @@ import { MenuItem, Panel, Plugin, usePlugin } from "@opencode/plugin/gui"
 type FieldEntry = { section: string; key: string; value: string; time: number }
 type JournalEntry = { id: string; section: string; content: string; time: number }
 type SessionInfo = {
+  sections?: { id: string; label: string }[]
   fields: FieldEntry[]
   entries: JournalEntry[]
 }
 
-// Ordre d'affichage des sections par défaut — à maintenir en phase avec
-// DEFAULT_SECTIONS de `rpc.ts`. Le bundle GUI n'importe pas le contrat :
-// il doit rester autonome (sans dépendance à `@opencode/plugin/rpc`, non
-// résolue côté hôte web). Les sections configurées hors défaut s'affichent
-// après, avec leur clé pour libellé.
-const SECTION_ORDER = [
-  "session",
-  "avancement",
-  "decision",
-  "blocage",
-  "worktree",
-  "ticket",
-  "friction",
-  "lien",
-]
+// Sections : ordre et libellés reçus dans le modèle `info` (déclarés par
+// le déploiement). Le bundle n'a aucun vocabulaire en dur — il range et
+// rend ce que le modèle dit, clé brute à défaut de libellé.
 
-// Sous-niveaux : une clé à points (lot1.statut) devient une branche
-// (lot1) portant une feuille (statut). Profondeur libre ; l'ordre des
+// Sous-niveaux : une clé à points (parent.enfant) devient une branche
+// (parent) portant une feuille (enfant). Profondeur libre ; l'ordre des
 // champs est celui de la première pose (stable au remplacement).
 type TreeNode = {
   label: string
@@ -74,14 +63,6 @@ const definition = Plugin.define({
       "loading": "Loading…",
       "entries.none": "No information published yet.",
       "journal.title": "Journal",
-      "section.session": "Session",
-      "section.avancement": "Progress",
-      "section.decision": "Decisions",
-      "section.blocage": "Blockers",
-      "section.worktree": "Worktrees",
-      "section.ticket": "Tickets",
-      "section.friction": "Frictions",
-      "section.lien": "Links",
     },
     fr: {
       title: "Informations de session",
@@ -90,14 +71,6 @@ const definition = Plugin.define({
       "loading": "Chargement…",
       "entries.none": "Aucune information publiée pour l'instant.",
       "journal.title": "Journal",
-      "section.session": "Session",
-      "section.avancement": "Avancement",
-      "section.decision": "Décisions",
-      "section.blocage": "Blocages",
-      "section.worktree": "Worktrees",
-      "section.ticket": "Tickets",
-      "section.friction": "Frictions",
-      "section.lien": "Liens",
     },
   },
 })
@@ -179,9 +152,9 @@ function InfoView(props: { session: { id: string } }) {
     onCleanup(() => clearInterval(timer))
   })
 
-  // Sections dans l'ordre du modèle (valeurs suivies + journal groupés),
-  // puis les sections hors défaut (une section configurée non prévue par
-  // le bundle s'affiche avec sa clé pour libellé).
+  // Sections dans l'ordre du vocabulaire du modèle (valeurs suivies +
+  // journal groupés), puis celles que le vocabulaire ne prévoit pas —
+  // le volet n'a aucun vocabulaire en dur.
   const sections = () => {
     const bySection = new Map<
       string,
@@ -197,10 +170,15 @@ function InfoView(props: { session: { id: string } }) {
     }
     for (const f of info()?.fields ?? []) get(f.section).fields.push(f)
     for (const e of info()?.entries ?? []) get(e.section).entries.push(e)
-    const known = SECTION_ORDER.filter((s) => bySection.has(s))
-    const extra = [...bySection.keys()].filter((s) => !SECTION_ORDER.includes(s))
+    const vocab = (info()?.sections ?? []).map((v) => v.id)
+    const known = vocab.filter((s) => bySection.has(s))
+    const extra = [...bySection.keys()].filter((s) => !vocab.includes(s))
     return [...known, ...extra].map((s) => ({ section: s, ...bySection.get(s)! }))
   }
+
+  // Libellé d'une section : celui du vocabulaire, clé brute sinon.
+  const labelOf = (id: string) =>
+    info()?.sections?.find((v) => v.id === id)?.label ?? id
 
   return (
     <div
@@ -239,7 +217,7 @@ function InfoView(props: { session: { id: string } }) {
                 {(s) => (
                   <div style={{ display: "flex", "flex-direction": "column", gap: "4px" }}>
                     <div style={{ "font-size": "12px", opacity: "0.7" }}>
-                      {ctx.t(`section.${s.section}`) || s.section}
+                      {labelOf(s.section)}
                     </div>
                     <Show when={s.fields.length > 0}>
                       <TreeBranch node={buildTree(s.fields)} depth={0} />
