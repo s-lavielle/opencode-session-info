@@ -123,6 +123,17 @@ function InfoView(props: { session: { id: string } }) {
   const [info, setInfo] = createSignal<SessionInfo | null>(null)
   const [error, setError] = createSignal<string | null>(null)
 
+  // Sections repliables : état de repli par identifiant de section. Une
+  // section à une seule ligne ne se replie pas (rien à gagner).
+  const [collapsed, setCollapsed] = createSignal<Set<string>>(new Set())
+  const toggle = (id: string) =>
+    setCollapsed((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+
   // Consommation du pont RPC en fetch direct : `ctx.client` se résout
   // côté web sur un client de repli qui refuse tout appel (« The server
   // that runs this plugin is unavailable ») — la route HTTP
@@ -214,33 +225,52 @@ function InfoView(props: { session: { id: string } }) {
               }
             >
               <For each={sections()}>
-                {(s) => (
-                  <div style={{ display: "flex", "flex-direction": "column", gap: "4px" }}>
-                    <div style={{ "font-size": "12px", opacity: "0.7" }}>
-                      {labelOf(s.section)}
-                    </div>
-                    <Show when={s.fields.length > 0}>
-                      <TreeBranch node={buildTree(s.fields)} depth={0} />
-                    </Show>
-                    <Show when={s.entries.length > 0 && s.fields.length > 0}>
-                      <div style={{ "font-size": "11px", opacity: "0.6" }}>
-                        {ctx.t("journal.title")}
-                      </div>
-                    </Show>
-                    <For each={s.entries}>
-                      {(e) => (
-                        <div style={{ display: "flex", "flex-direction": "column", gap: "2px" }}>
-                          <div style={{ "font-size": "12px", "white-space": "pre-wrap" }}>
-                            {e.content}
-                          </div>
-                          <div style={{ "font-size": "11px", opacity: "0.6" }}>
-                            {new Date(e.time).toLocaleTimeString()}
-                          </div>
+                {(s) => {
+                  const collapsible = s.fields.length + s.entries.length > 1
+                  const open = () => !collapsible || !collapsed().has(s.section)
+                  return (
+                    <div style={{ display: "flex", "flex-direction": "column", gap: "4px" }}>
+                      <div
+                        onClick={() => collapsible && toggle(s.section)}
+                        style={{
+                          display: "flex",
+                          gap: "6px",
+                          "align-items": "baseline",
+                          cursor: collapsible ? "pointer" : "default",
+                        }}
+                      >
+                        <span style={{ "font-size": "10px", width: "10px", opacity: "0.6" }}>
+                          {collapsible ? (open() ? "▾" : "▸") : ""}
+                        </span>
+                        <div style={{ "font-size": "13px", "font-weight": "600" }}>
+                          {labelOf(s.section)}
                         </div>
-                      )}
-                    </For>
-                  </div>
-                )}
+                      </div>
+                      <Show when={open()}>
+                        <Show when={s.fields.length > 0}>
+                          <TreeBranch node={buildTree(s.fields)} depth={0} />
+                        </Show>
+                        <Show when={s.entries.length > 0 && s.fields.length > 0}>
+                          <div style={{ "font-size": "11px", opacity: "0.6" }}>
+                            {ctx.t("journal.title")}
+                          </div>
+                        </Show>
+                        <For each={s.entries}>
+                          {(e) => (
+                            <div style={{ display: "flex", "flex-direction": "column", gap: "2px" }}>
+                              <div style={{ "font-size": "12px", "white-space": "pre-wrap" }}>
+                                {e.content}
+                              </div>
+                              <div style={{ "font-size": "11px", opacity: "0.6" }}>
+                                {new Date(e.time).toLocaleTimeString()}
+                              </div>
+                            </div>
+                          )}
+                        </For>
+                      </Show>
+                    </div>
+                  )
+                }}
               </For>
             </Show>
           )}

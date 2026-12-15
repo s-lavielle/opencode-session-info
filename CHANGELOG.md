@@ -11,6 +11,9 @@
 - **Migration** : les défauts de 0.1.x (sections et libellés en dur)
   disparaissent — une mise à jour exige de déclarer son vocabulaire dans
   la configuration du plugin.
+- **Volet** : titres de section plus visibles (13 px, gras) et sections
+  repliables au clic — dès deux lignes ; une ligne unique reste ouverte,
+  le repli se mémorise pendant la session.
 
 ## 0.1.1 — 2026-12-13
 
